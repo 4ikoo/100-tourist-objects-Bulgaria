@@ -66,10 +66,22 @@
           <span><i class="dot dot-me"></i><span id="legend-me">Аз</span></span>
           <span id="legend-partner-wrap"><i class="dot dot-partner"></i><span id="legend-partner">Партньор</span></span>
           <span id="legend-both-wrap"><i class="dot dot-both"></i>Двамата</span>
+          <span><i class="dot dot-place"></i>Мои места</span>
+        </div>
+        <div id="pick-banner" class="pick-banner" hidden>
+          <span>Докоснете картата там, където е мястото</span>
+          <span class="pick-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="pick-locate">📍 Моето местоположение</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="pick-cancel">Отказ</button>
+          </span>
         </div>
       </div>
 
       <aside class="list-panel">
+        <div class="list-switch" role="tablist">
+          <button type="button" class="active" data-list="sites">100 НТО</button>
+          <button type="button" data-list="places">⭐ Мои места <span id="places-count" class="muted"></span></button>
+        </div>
         <div class="filters">
           <input type="search" id="search" placeholder="Търси обект, град, номер…">
           <div class="filter-row">
@@ -86,6 +98,10 @@
           <div id="result-count" class="muted small"></div>
         </div>
         <ol id="site-list" class="site-list"></ol>
+        <div id="places-panel" class="places-panel" hidden>
+          <button type="button" class="btn btn-primary btn-add-place" id="add-place-list">➕ Добави място</button>
+          <ul id="place-list" class="site-list"></ul>
+        </div>
       </aside>
     </main>
 
@@ -103,7 +119,7 @@
       <p id="visit-sub" class="muted small"></p>
       <label>Дата на посещение (по желание)
         <span class="date-row">
-          <input type="text" id="visit-date" inputmode="numeric" placeholder="ДД/ММ/ГГГГ" maxlength="10" autocomplete="off">
+          <input type="text" id="visit-date" class="date-input" inputmode="numeric" placeholder="ДД/ММ/ГГГГ" maxlength="10" autocomplete="off">
           <button type="button" class="btn btn-ghost btn-sm" id="visit-date-clear" title="Без дата">✕</button>
         </span>
       </label>
@@ -117,6 +133,69 @@
         <button type="submit" class="btn btn-primary" id="visit-save">Запази</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Диалог за собствено място -->
+  <dialog id="place-dialog" class="visit-dialog">
+    <form method="dialog" id="place-form">
+      <h3 id="place-dialog-title">Ново място</h3>
+      <p id="place-coords" class="muted small"></p>
+      <label>Име
+        <input type="text" id="place-name" maxlength="80" required placeholder="Напр. Водопад Скакля">
+      </label>
+      <label>Дата на посещение (по желание)
+        <span class="date-row">
+          <input type="text" id="place-date" class="date-input" inputmode="numeric" placeholder="ДД/ММ/ГГГГ" maxlength="10" autocomplete="off">
+          <button type="button" class="btn btn-ghost btn-sm" id="place-date-clear" title="Без дата">✕</button>
+        </span>
+      </label>
+      <label>Бележка (по желание)
+        <textarea id="place-note" rows="2" maxlength="500"></textarea>
+      </label>
+      <label id="place-photos-wrap">Снимки (по желание)
+        <input type="file" id="place-photos" accept="image/*" multiple>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="place-remove">Изтрий</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="place-cancel">Отказ</button>
+        <button type="submit" class="btn btn-primary" id="place-save">Запази</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Галерия -->
+  <dialog id="gallery-dialog" class="visit-dialog gallery-dialog">
+    <div class="gallery-inner">
+      <div class="gallery-head">
+        <h3 id="gallery-title"></h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="gallery-close" aria-label="Затвори">✕</button>
+      </div>
+      <a id="gallery-wiki" class="gallery-wiki" target="_blank" rel="noopener" hidden>
+        <img alt="">
+        <span class="small">Снимка от Уикипедия ↗</span>
+      </a>
+      <div id="gallery-grid" class="gallery-grid"></div>
+      <p id="gallery-empty" class="muted small" hidden>Още няма ваши снимки.</p>
+      <p id="gallery-off" class="muted small" hidden>Снимките работят след вход в профил.</p>
+      <label class="btn btn-primary upload-btn" id="gallery-upload">
+        📷 Добави снимки
+        <input type="file" id="gallery-input" accept="image/*" multiple hidden>
+      </label>
+      <p id="gallery-progress" class="muted small" hidden></p>
+    </div>
+  </dialog>
+
+  <!-- Снимка на цял екран -->
+  <dialog id="lightbox" class="lightbox">
+    <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Затвори">✕</button>
+    <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Предишна">‹</button>
+    <img id="lb-img" alt="">
+    <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Следваща">›</button>
+    <div class="lb-bar">
+      <span id="lb-caption"></span>
+      <button type="button" class="btn btn-sm btn-danger" id="lb-delete">Изтрий</button>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" hidden></div>
