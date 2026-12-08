@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>100 Национални туристически обекта</title>
+  <meta name="description" content="Карта и дневник на посетените 100 национални туристически обекта на България.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Вход -->
+  <div id="login-screen" class="login-screen" hidden>
+    <form id="login-form" class="login-card">
+      <div class="login-logo">🏔️</div>
+      <h1>100 Национални<br>туристически обекта</h1>
+      <p class="muted">Влезте, за да отбелязвате посетените обекти.</p>
+      <label>Имейл
+        <input type="email" id="login-email" autocomplete="username" required>
+      </label>
+      <label>Парола
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary" id="login-btn">Вход</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+
+  <!-- Приложение -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🏔️</span>
+        <span class="brand-text">100 НТО</span>
+      </div>
+      <div class="user-box">
+        <span id="me-name" class="me-name" title="Смени името"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Изход</button>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner" hidden>
+      Демо режим: отметките се пазят само в този браузър. Добавете Supabase настройките в <code>js/config.js</code>, за да има профили.
+    </div>
+
+    <section id="stats" class="stats"></section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="map">🗺️ Карта</button>
+      <button class="tab" data-view="list">📋 Списък</button>
+    </nav>
+
+    <main class="layout" data-view="map">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="legend">
+          <span><i class="dot dot-none"></i>Непосетен</span>
+          <span><i class="dot dot-me"></i><span id="legend-me">Аз</span></span>
+          <span id="legend-partner-wrap"><i class="dot dot-partner"></i><span id="legend-partner">Партньор</span></span>
+          <span id="legend-both-wrap"><i class="dot dot-both"></i>Двамата</span>
+        </div>
+      </div>
+
+      <aside class="list-panel">
+        <div class="filters">
+          <input type="search" id="search" placeholder="Търси обект, град, номер…">
+          <div class="filter-row">
+            <select id="region-filter"><option value="">Всички области</option></select>
+            <select id="status-filter">
+              <option value="all">Всички</option>
+              <option value="mine">Посетени от мен</option>
+              <option value="not-mine">Непосетени от мен</option>
+              <option value="partner">Посетени от партньора</option>
+              <option value="both">Посетени от двамата</option>
+              <option value="none">Непосетени от никого</option>
+            </select>
+          </div>
+          <div id="result-count" class="muted small"></div>
+        </div>
+        <ol id="site-list" class="site-list"></ol>
+      </aside>
+    </main>
+
+    <footer class="footer muted small">
+      Списък по <a href="https://btsbg.org/100nto" target="_blank" rel="noopener">БТС</a> (номерация 2024 г.) ·
+      Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ·
+      Координати от Wikidata, ≈ означава приблизително местоположение
+    </footer>
+  </div>
+
+  <!-- Диалог за посещение -->
+  <dialog id="visit-dialog" class="visit-dialog">
+    <form method="dialog" id="visit-form">
+      <h3 id="visit-title"></h3>
+      <p id="visit-sub" class="muted small"></p>
+      <label>Дата на посещение
+        <input type="date" id="visit-date" required>
+      </label>
+      <label>Бележка (по желание)
+        <textarea id="visit-note" rows="2" maxlength="500" placeholder="Напр. взехме печат, валеше…"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="visit-remove">Премахни</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="visit-cancel">Отказ</button>
+        <button type="submit" class="btn btn-primary" id="visit-save">Запази</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data/sites.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
