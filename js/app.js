@@ -55,11 +55,18 @@ class SupabaseStore {
     return true;
   }
   async loadMe(user) {
+    const meta = user.user_metadata || {};
+    const emailName = (user.email || "").split("@")[0];
+    const fullName = (meta.full_name || meta.name || meta.display_name || "").trim().slice(0, 40);
     let { data } = await this.sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (!data) {
-      const name = user.email.split("@")[0];
+      const name = fullName || emailName;
       const res = await this.sb.from("profiles").upsert({ id: user.id, display_name: name }).select().single();
       data = res.data || { id: user.id, display_name: name };
+    } else if (fullName && data.display_name === emailName && fullName !== emailName) {
+      // Профилът е създаден с името от имейла — вземи пълното име от Google/Supabase
+      const res = await this.sb.from("profiles").update({ display_name: fullName }).eq("id", user.id).select().single();
+      if (res.data) data = res.data;
     }
     this.me = data;
   }

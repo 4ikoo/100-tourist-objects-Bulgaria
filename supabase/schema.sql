@@ -48,7 +48,7 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, display_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)))
+  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'display_name', new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)), 40))
   on conflict (id) do nothing;
   return new;
 end;
@@ -60,7 +60,7 @@ create trigger on_auth_user_created after insert on auth.users
 
 -- Профили за вече съществуващи потребители
 insert into public.profiles (id, display_name)
-select id, split_part(email, '@', 1) from auth.users
+select id, left(coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name', split_part(email, '@', 1)), 40) from auth.users
 on conflict (id) do nothing;
 
 -- Обновяване на живо (когато партньорът отбележи обект)

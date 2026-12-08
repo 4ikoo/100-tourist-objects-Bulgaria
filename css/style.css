@@ -72,7 +72,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #9fd0b2; border-c
   display: flex; align-items: center; justify-content: space-between; padding: 10px 18px;
   background: var(--primary); color: #fff;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; min-width: 0; }
+.topbar { gap: 12px; }
 .brand-icon { font-size: 22px; }
 .user-box { display: flex; align-items: center; gap: 10px; }
 .me-name { cursor: pointer; font-weight: 600; border-bottom: 1px dashed rgba(255,255,255,.6); }
@@ -165,6 +166,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #9fd0b2; border-c
   .list-panel { height: auto; min-height: 0; }
   .site-list { overflow: visible; }
   .topbar { padding: 10px 12px; }
+  .brand { font-size: 15px; line-height: 1.2; }
 }
 @media (max-width: 420px) {
   .stats { grid-template-columns: 1fr; }
