@@ -39,25 +39,6 @@ vendor/leaflet/     библиотеката Leaflet
 а координатите са от Wikidata. Обектите с `approx: true` в `data/sites.js` са поставени
 в центъра на населеното място, а не точно на сградата.
 
-## Настройка от нулата
-
-1. **Supabase:** създайте проект, отворете *SQL Editor* и пуснете целия `supabase/schema.sql`.
-2. **Google вход:** в [Google Cloud](https://console.cloud.google.com) → *Google Auth Platform*
-   създайте OAuth клиент тип *Web application* с:
-   - Authorized JavaScript origins: `https://<потребител>.github.io`
-   - Authorized redirect URI: `https://<проект>.supabase.co/auth/v1/callback`
-
-   После в Supabase → *Authentication → Sign In / Providers → Google* въведете Client ID и Client secret.
-3. **Адреси:** в Supabase → *Authentication → URL Configuration* задайте адреса на сайта
-   като *Site URL* и го добавете в *Redirect URLs*.
-4. **Потребители:** влезте веднъж с всеки Google профил, после изключете
-   *Allow new users to sign up*, за да не може никой друг да се регистрира.
-5. **Конфигурация:** попълнете `js/config.js` с *Project URL* и *publishable* ключа
-   (той е предназначен да е публичен).
-6. **GitHub Pages:** *Settings → Pages → Deploy from a branch → `main` / root*.
-
-Без попълнен `js/config.js` приложението работи в демо режим и пази отметките само в браузъра.
-
 ## Локално стартиране
 
 ```sh
