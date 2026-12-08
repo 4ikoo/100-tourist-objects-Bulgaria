@@ -68,6 +68,11 @@ class SupabaseStore {
     if (error) throw error;
     await this.loadMe(data.user);
   }
+  async signInWithGoogle() {
+    const redirectTo = location.origin + location.pathname;
+    const { error } = await this.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+    if (error) throw error;
+  }
   async signOut() { await this.sb.auth.signOut(); }
   async profiles() {
     const { data, error } = await this.sb.from("profiles").select("*").order("created_at");
@@ -397,9 +402,28 @@ async function showApp() {
   state.store.subscribe(() => { clearTimeout(pending); pending = setTimeout(reload, 300); });
 }
 
+function loginError(msg) {
+  $("#login-error").textContent = msg;
+  $("#login-error").hidden = false;
+}
+
 function showLogin() {
   $("#login-screen").hidden = false;
   $("#app").hidden = true;
+  // Грешка, върната от Google/Supabase след пренасочване
+  const params = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+  const errDesc = params.get("error_description");
+  if (errDesc) {
+    loginError(/signup|not allowed|Signups/i.test(errDesc)
+      ? "Този Google профил няма достъп до приложението."
+      : "Грешка при вход: " + errDesc);
+    history.replaceState(null, "", location.pathname);
+  }
+  $("#google-btn").hidden = state.store.demo;
+  $("#google-btn").addEventListener("click", async () => {
+    try { await state.store.signInWithGoogle(); }
+    catch (err) { loginError("Грешка: " + err.message); }
+  });
   $("#login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("#login-btn");
@@ -409,8 +433,7 @@ function showLogin() {
       await state.store.signIn($("#login-email").value.trim(), $("#login-password").value);
       await showApp();
     } catch (err) {
-      $("#login-error").textContent = err.message === "Invalid login credentials" ? "Грешен имейл или парола." : "Грешка: " + err.message;
-      $("#login-error").hidden = false;
+      loginError(err.message === "Invalid login credentials" ? "Грешен имейл или парола." : "Грешка: " + err.message);
     } finally { btn.disabled = false; }
   });
 }
