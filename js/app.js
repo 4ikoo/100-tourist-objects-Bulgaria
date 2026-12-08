@@ -11,8 +11,22 @@ const COLORS = { none: "#9aa5b1", me: "#2e9d4f", partner: "#3b7dd8", both: "#e0a
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmtDate = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("bg-BG") : "");
-const today = () => new Date().toISOString().slice(0, 10);
+// Дати: в базата ISO (YYYY-MM-DD), на екрана DD/MM/YYYY
+const pad = (n) => String(n).padStart(2, "0");
+const fmtDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
+const today = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+function parseDate(str) {
+  // приема DD/MM/YYYY, DD.MM.YYYY или DD-MM-YYYY; празно = без дата
+  str = str.trim();
+  if (!str) return null;
+  const m = str.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  if (!m) return undefined;
+  const [d, mo, y] = [+m[1], +m[2], +m[3]];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return undefined;
+  const iso = `${y}-${pad(mo)}-${pad(d)}`;
+  return iso > today() ? undefined : iso;
+}
 
 // ---------- Хранилища ----------
 
@@ -215,7 +229,7 @@ function visitChips(site) {
     .map((p) => {
       const cls = p.id === meId() ? "chip-me" : "chip-partner";
       const note = v[p.id].note ? ` title="${esc(v[p.id].note)}"` : "";
-      return `<span class="chip ${cls}"${note}>✓ ${esc(p.display_name)} · ${fmtDate(v[p.id].visited_on)}${v[p.id].note ? " 📝" : ""}</span>`;
+      return `<span class="chip ${cls}"${note}>✓ ${esc(p.display_name)} ${v[p.id].visited_on ? " · " + fmtDate(v[p.id].visited_on) : ""}${v[p.id].note ? " 📝" : ""}</span>`;
     })
     .join("");
 }
@@ -314,8 +328,8 @@ function openVisitDialog(siteId) {
   state.editing = siteId;
   $("#visit-title").textContent = `№ ${s.num} · ${siteTitle(s)}`;
   $("#visit-sub").textContent = `${s.place} · обл. ${s.region}`;
-  $("#visit-date").value = mine?.visited_on || today();
-  $("#visit-date").max = today();
+  $("#visit-date").value = mine ? fmtDate(mine.visited_on) : fmtDate(today());
+  $("#visit-date").setCustomValidity("");
   $("#visit-note").value = mine?.note || "";
   $("#visit-remove").hidden = !mine;
   $("#visit-dialog").showModal();
@@ -324,7 +338,12 @@ function openVisitDialog(siteId) {
 async function saveVisit(e) {
   e.preventDefault();
   const id = state.editing;
-  const date = $("#visit-date").value;
+  const date = parseDate($("#visit-date").value);
+  if (date === undefined) {
+    $("#visit-date").setCustomValidity("Въведете дата във формат ДД/ММ/ГГГГ (не в бъдещето) или оставете полето празно.");
+    $("#visit-date").reportValidity();
+    return;
+  }
   const note = $("#visit-note").value.trim();
   $("#visit-dialog").close();
   try {
@@ -383,6 +402,17 @@ function bindUi() {
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setView(t.dataset.view)));
   $("#visit-form").addEventListener("submit", saveVisit);
   $("#visit-cancel").addEventListener("click", () => $("#visit-dialog").close());
+  $("#visit-date-clear").addEventListener("click", () => { $("#visit-date").value = ""; $("#visit-date").setCustomValidity(""); });
+  $("#visit-date").addEventListener("input", (e) => {
+    const el = e.target;
+    el.setCustomValidity("");
+    // автоматично добавяне на „/“ докато се пише само с цифри
+    if (e.inputType && e.inputType.startsWith("insert") && /^\d+$/.test(el.value.replace(/\//g, ""))) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 8);
+      el.value = digits.length > 4 ? `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
+        : digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    }
+  });
   $("#visit-remove").addEventListener("click", removeVisit);
 
   $("#me-name").addEventListener("click", async () => {

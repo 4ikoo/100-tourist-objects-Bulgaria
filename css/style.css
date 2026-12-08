@@ -147,6 +147,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #9fd0b2; border-c
 .visit-dialog p { margin: -6px 0 0; }
 .dialog-actions { display: flex; gap: 8px; align-items: center; }
 .spacer { flex: 1; }
+.date-row { display: flex; gap: 6px; }
+.date-row .btn { flex: none; }
 
 .toast {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 2000;

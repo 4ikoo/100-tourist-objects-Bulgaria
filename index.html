@@ -101,8 +101,11 @@
     <form method="dialog" id="visit-form">
       <h3 id="visit-title"></h3>
       <p id="visit-sub" class="muted small"></p>
-      <label>Дата на посещение
-        <input type="date" id="visit-date" required>
+      <label>Дата на посещение (по желание)
+        <span class="date-row">
+          <input type="text" id="visit-date" inputmode="numeric" placeholder="ДД/ММ/ГГГГ" maxlength="10" autocomplete="off">
+          <button type="button" class="btn btn-ghost btn-sm" id="visit-date-clear" title="Без дата">✕</button>
+        </span>
       </label>
       <label>Бележка (по желание)
         <textarea id="visit-note" rows="2" maxlength="500" placeholder="Напр. взехме печат, валеше…"></textarea>
