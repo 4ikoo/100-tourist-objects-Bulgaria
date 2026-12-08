@@ -18,6 +18,11 @@ create table if not exists public.visits (
   primary key (user_id, site_id)
 );
 
+-- Права за влезли потребители (новите Supabase проекти не ги дават автоматично)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.visits to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.visits enable row level security;
 
